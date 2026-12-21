@@ -1,0 +1,13 @@
+{
+  "name": "@saltshaker/plugin-lichess",
+  "version": "0.5.0",
+  "main": "dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "test": "node build.js && node --test",
+    "build": "node build.js",
+    "prepack": "npm run build"
+  }
+}

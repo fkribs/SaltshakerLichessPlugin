@@ -1,0 +1,53 @@
+# Saltshaker Lichess
+
+Run npm ci, npm test and npm pack. The catalog grants bridge:browser.window, lichess:game.read, lichess:history.read,
+lichess:voice, stats.report and stats.import on Saltshaker 3.19.0+. To try a local build, keep the catalog,
+server (Development) and desktop client in sibling repositories. Install Lichess
+from the portal, sign into Lichess before sharing, and open a live game from
+the lobby or a player profile. The portal should show Game in progress, then
+Game ended. Use Broadcast and Preview to check the board as titles change.
+Closing the Lichess window stops the plugin. Broadcast shares the entire window,
+including account pages, and Windows system audio.
+
+The plugin observes one board URL at a time, including spectator and player views.
+It reads public status every four seconds. Historical games do not start sessions.
+Leaving the board detaches its status. With recording on, the desktop continues
+checking a detected personal game until it ends while the plugin stays open.
+
+## Match voice
+
+Both players must sign in through the Lichess window and open their live game.
+Voice works with stats off. Watching another game, reviewing a replay or
+playing a guest does not request a call. Leaving the board, signing out,
+closing Lichess or finishing the game leaves match voice. The server checks
+the claimed name against the public game roster. A modified client could
+claim someone else's name until account verification is available.
+
+## Personal stats
+
+Sign in on the Lichess window. In the Saltshaker stats window choose Lichess,
+enable recording and save. Play a game or choose Import Lichess games to load
+history from the signed-in account, newest first. Pause and resume are available.
+After a restart, reopen Lichess with the same account. Cancel drops only pending work.
+Run the import again to fill gaps after offline play or games missed between checks.
+
+Live and imported reports share a Lichess game ID. The desktop seals player IDs,
+keeps the opponent handle when supported, and sends the full move list in standard algebraic notation, the starting FEN
+when supplied, and available clock readings in centiseconds. Credentials and
+private player URL suffixes are excluded. Re-import to add moves to older summaries. Uploaded PGNs, aborted games, games
+without moves, and games outside the stats protocol's 24-hour limit are skipped.
+Imported games are private. Public results require corroborated live rated games.
+The visible Lichess account is a local attribution check, not proof of ownership.
+
+In personal history, expand Move list for the moves and remaining clock times.
+Move frequency counts only games with a recorded move for the chosen color
+and fullmove number. The server stores SAN moves in order. For example,
+1. e4 d5 2. Nf3 has three plies. The second is Black's 1... d5.
+Custom positions keep the FEN's starting color and fullmove number.
+The same SAN can occur in different positions. Frequencies include all variants.
+
+## Compatibility
+
+This plugin continues SaltshakerChessPlugin at commit 45b5970. The existing
+`chess` catalog ID preserves installation updates, browser sessions and recorded
+games. Keep it when publishing Lichess. Other platforms use separate IDs.
