@@ -54,10 +54,13 @@ games. Keep it when publishing Lichess. Other platforms use separate IDs.
 
 ## Offline game review
 
-Version 0.6.0 includes Stockfish 19 Lite (single-threaded WebAssembly) and chess.js in
-dist/review.js. Saltshaker 3.20.0+ runs this separate worker on demand for completed
+Version 0.6.0 ships Stockfish 19 Lite (single-threaded WebAssembly) and chess.js
+as separate assets of the gameAnalysis worker. The catalog grants stats.analyze.
+Saltshaker 3.20.0+ runs dist/review.js on demand for completed
 standard games. It can review imported games without opening a Lichess window.
-The desktop stops review during detected play, on account changes and on uninstall.
+The engine receives ucinewgame between games. The desktop reuses it for a batch
+and releases it after 30 seconds idle. A job ends on cancellation, timeout,
+detected play, account change, update or uninstall.
 Uninstalling removes the worker and engine. Saved games and previously calculated
 evaluations remain in your private stats.
 
