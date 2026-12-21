@@ -4,7 +4,7 @@ const variants = ["standard", "chess960", "kingOfTheHill", "threeCheck", "antich
   "atomic", "horde", "racingKings", "crazyhouse", "fromPosition"];
 const finishes = ["mate", "resign", "stalemate", "timeout", "draw", "outoftime", "cheat", "variantEnd"];
 
-function lichessReport(game, account) {
+function lichessReport(game, account, supportsGameReview = false) {
   const speed = speeds.indexOf(game.speed);
   const variant = variants.indexOf(game.variant);
   const termination = finishes.indexOf(game.status);
@@ -25,6 +25,22 @@ function lichessReport(game, account) {
   if (game.clock) {
     chessScore.initial = game.clock.initial;
     chessScore.increment = game.clock.increment;
+  }
+  // Analysis[i] evaluates the position AFTER move i. Its optional best
+  // move is the alternative to the played move, so shift it back one ply.
+  if (supportsGameReview && game.variant === "standard" && !initialFen && Array.isArray(game.analysis)) {
+    const n = moves.length;
+    if (n <= 600 && game.analysis.length <= n && game.analysis.length) {
+      const evaluations = Array.from({ length: n }, (_, i) => {
+        const point = game.analysis[i], best = game.analysis[i + 1]?.best;
+        const value = Number.isInteger(point?.mate) && Math.abs(point.mate) <= 500 ? { mate: point.mate }
+          : Number.isInteger(point?.eval) && Math.abs(point.eval) <= 100000 ? { cp: point.eval } : null;
+        if (value && typeof best === "string" && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(best)) value.best = best;
+        return value;
+      });
+      if (evaluations.some(Boolean) && JSON.stringify(evaluations).length < 40000)
+        chessScore.evaluations = evaluations;
+    }
   }
   const players = sides.map((side, slot) => {
     const player = game.players[side];

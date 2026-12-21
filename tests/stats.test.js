@@ -48,3 +48,12 @@ test("skip spectators, aborted, unfinished and uploaded games and count draws", 
   const draw = convert({ ...sample, status: "stalemate", winner: undefined }, "bob");
   assert.ok(draw.players.every(p => p.outcome === "draw"));
 });
+
+test("keep only standard-game evaluations and align the next recommendation", () => {
+  const game = { ...sample, analysis: [{ eval: -10 }, { mate: 2, best: "e7e5" }] };
+  assert.equal(convert(game, "alice").chessScore.evaluations, undefined);
+  const points = convert(game, "alice", true).chessScore.evaluations;
+  assert.deepEqual(JSON.parse(JSON.stringify(points)), [{ cp: -10, best: "e7e5" }, { mate: 2 }, null]);
+  assert.equal(convert({ ...game, variant: "chess960" }, "alice", true).chessScore.evaluations, undefined);
+  assert.equal(convert({ ...game, status: "started" }, "alice"), null);
+});

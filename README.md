@@ -51,3 +51,16 @@ The same SAN can occur in different positions. Frequencies include all variants.
 This plugin continues SaltshakerChessPlugin at commit 45b5970. The existing
 `chess` catalog ID preserves installation updates, browser sessions and recorded
 games. Keep it when publishing Lichess. Other platforms use separate IDs.
+
+## Offline game review
+
+Version 0.6.0 includes Stockfish 19 Lite (single-threaded WebAssembly) and chess.js in
+dist/review.js. Saltshaker 3.20.0+ runs this separate worker on demand for completed
+standard games. It can review imported games without opening a Lichess window.
+The desktop stops review during detected play, on account changes and on uninstall.
+Uninstalling removes the worker and engine. Saved games and previously calculated
+evaluations remain in your private stats.
+
+The build uses npm ci and needs no network after dependencies are installed.
+The engine license and corresponding source information are in dist/Stockfish.txt.
+The chess.js license is in dist/chess.js-LICENSE.txt.

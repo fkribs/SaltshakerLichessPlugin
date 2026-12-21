@@ -1,0 +1,5 @@
+Stockfish.js 19 lite single-threaded, unmodified npm release 19.0.2.
+Copyright Stockfish contributors and Chess.com, LLC. GPLv3, license below.
+Corresponding source including build scripts and submodules:
+https://github.com/nmrugg/stockfish.js/tree/v19.0.2
+git clone --recursive --branch v19.0.2 https://github.com/nmrugg/stockfish.js.git
