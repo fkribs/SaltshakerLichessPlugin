@@ -1,6 +1,7 @@
 const events = ["Navigated", "WindowClosed"];
 
 module.exports = {
+  readGame: lichessReport,
   async onInit(api) {
     const { browser } = api.host;
     if (!api.host.readLichessGame) throw Error("Lichess requires Saltshaker 3.19.0 or newer.");

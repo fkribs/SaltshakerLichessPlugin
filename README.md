@@ -11,8 +11,14 @@ including account pages, and Windows system audio.
 
 The plugin observes one board URL at a time, including spectator and player views.
 It reads public status every four seconds. Historical games do not start sessions.
-Leaving the board detaches its status. With recording on, the desktop continues
-checking a detected personal game until it ends while the plugin stays open.
+With recording on, closing the board or the plugin stops voice. A single desktop
+queue checks the public result of each detected personal game after 15, 30 and
+60 seconds, then every five minutes. It stops 24 hours after first detection.
+A desktop restart resumes pending checks for the same Saltshaker recording owner
+without opening the plugin. Only the public game ID, a player fingerprint and
+timing information are checkpointed. The plugin's readGame export converts
+finished games without starting the browser. Disabling recording clears pending
+checks. Use Import to recover games missed during a longer absence.
 
 ## Match voice
 
