@@ -42,7 +42,7 @@ keeps the opponent handle when supported, and sends the full move list in standa
 when supplied, and available clock readings in centiseconds. Credentials and
 private player URL suffixes are excluded. Re-import to add moves to older summaries. Uploaded PGNs, aborted games, games
 without moves, and games outside the stats protocol's 24-hour limit are skipped.
-Imported games are private. Public results require corroborated live rated games.
+Imported games are private. Rated games recorded live count toward the leaderboard when you enable leaderboard sharing. Your opponent does not need Saltshaker.
 The visible Lichess account is a local attribution check, not proof of ownership.
 
 In personal history, expand Move list for the moves and remaining clock times.
