@@ -61,7 +61,7 @@ games. Keep it when publishing Lichess. Other platforms use separate IDs.
 ## Offline game review
 
 Version 0.6.0 ships Stockfish 19 Lite (single-threaded WebAssembly) and chess.js
-as separate assets of the gameAnalysis worker. The catalog grants stats.analyze.
+as separate assets of the gameAnalysis worker. The catalog grants stats.backgroundAnalysis.
 Saltshaker 3.20.0+ runs dist/review.js on demand for completed
 standard games. It can review imported games without opening a Lichess window.
 The engine receives ucinewgame between games. The desktop reuses it for a batch
