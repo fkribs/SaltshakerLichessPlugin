@@ -14,6 +14,7 @@ async function setup(...results) {
   vm.runInNewContext(code, context);
   const plugin = context.module.exports;
   await plugin.onInit({
+    settings: { get: (_, fallback) => fallback, onChange(fn) { handlers.setting = fn; } },
     log() {}, stop() { stopped = true; },
     sendEvent(type, data, player) {
       if (type === "gameEvent") events.push(data);
@@ -122,4 +123,21 @@ test("close, dispose and navigation each leave exactly once", async () => {
     await p.plugin.onDispose();
     assert.deepEqual(p.voice.map(e => e[0]), ["connect", "disconnect"]);
   }
+});
+
+test("finished calls persist through the lobby until a new opponent or explicit close", async () => {
+  const playing = {status:"started", voicePlayer:"alice"};
+  const p = await setup(playing, "draw", playing, "mate");
+  await p.go("/abcd1234");
+  await p.tick();
+  await p.go("/");
+  assert.deepEqual(p.events.map(e => e.kind), ["started","ended"]);
+  assert.deepEqual(p.voice, [["connect","lichess:abcd1234","alice"]]);
+  await p.go("/efgh5678");
+  assert.deepEqual(p.voice.slice(1), [["disconnect","lichess:abcd1234","alice"],["connect","lichess:efgh5678","alice"]]);
+  p.handlers.setting({key:"hangupOnGameEnd", value:true});
+  await p.tick();
+  assert.deepEqual(p.voice[3], ["disconnect","lichess:efgh5678","alice"]);
+  await p.plugin.onDispose();
+  assert.equal(p.voice.length,4);
 });

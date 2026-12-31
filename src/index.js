@@ -3,10 +3,17 @@ const events = ["Navigated", "WindowClosed"];
 module.exports = {
   readGame: lichessReport,
   async onInit(api) {
+    let hangupOnGameEnd = false;
+    try {
+      hangupOnGameEnd = (await api.settings?.get?.("hangupOnGameEnd", false)) === true;
+    } catch { api.log("Could not read hangupOnGameEnd, using false"); }
+    const unsubscribeSetting = api.settings?.onChange?.(({ key, value }) => {
+      if (key === "hangupOnGameEnd") hangupOnGameEnd = value === true;
+    });
     const { browser } = api.host;
     if (!api.host.readLichessGame) throw Error("Lichess requires Saltshaker 3.19.0 or newer.");
     const observer = api.stats?.registerLichess?.(lichessReport);
-    let current = null;
+    let current = null, voiceGame = null;
     let timer, busy = false, stopped = false;
 
     function publish(game, kind, winnerId) {
@@ -19,7 +26,9 @@ module.exports = {
 
     function voice(game, player) {
       if (!game || game.player === player) return;
+      if (player && voiceGame && voiceGame !== game) voice(voiceGame);
       if (game.player) api.sendEvent("disconnect", game.key, game.player);
+      voiceGame = player ? game : null;
       game.player = player;
       if (player) api.sendEvent("connect", game.key, player);
     }
@@ -39,7 +48,7 @@ module.exports = {
         } else if (state.retryMs) {
           delay = state.retryMs;
         } else if (state.phase === "finished") {
-          voice(game);
+          if (hangupOnGameEnd) voice(game);
           if (game.live) publish(game, "ended", state.winner);
           game.live = false;
           game.finished = true;
@@ -67,21 +76,24 @@ module.exports = {
       const next = id ? { id, key: lichess.key + ":" + id, sequence: Date.now(), misses: 0 } : null;
       if (next?.key === current?.key && !current?.finished) return;
       clearTimeout(timer);
-      voice(current);
-      if (current?.live) publish(current, "detached");
+      if (current?.live) {
+        voice(current);
+        publish(current, "detached");
+      }
       current = next;
       void poll();
     }
 
     this.onDispose = async () => {
-      voice(current);
+      unsubscribeSetting?.();
+      voice(voiceGame);
       stopped = true;
       clearTimeout(timer);
       await browser.unsubscribe({ events });
       browser.closeWindow();
     };
     api.on("browser:Navigated", navigate);
-    api.on("browser:WindowClosed", () => { voice(current); stopped = true; clearTimeout(timer); api.stop(); });
+    api.on("browser:WindowClosed", () => { voice(voiceGame); stopped = true; clearTimeout(timer); api.stop(); });
     await browser.subscribe({ events });
     await browser.openWindow({ url: lichess.home, title: "Lichess - Saltshaker", height: 900 });
   }

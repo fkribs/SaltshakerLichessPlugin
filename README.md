@@ -11,7 +11,7 @@ including account pages, and Windows system audio.
 
 The plugin observes one board URL at a time, including spectator and player views.
 It reads public status every four seconds. Historical games do not start sessions.
-With recording on, closing the board or the plugin stops voice. A single desktop
+With recording on, a single desktop
 queue checks the public result of each detected personal game after 15, 30 and
 60 seconds, then every five minutes. It stops 24 hours after first detection.
 A desktop restart resumes pending checks for the same Saltshaker recording owner
@@ -24,8 +24,11 @@ checks. Use Import to recover games missed during a longer absence.
 
 Both players must sign in through the Lichess window and open their live game.
 Voice works with stats off. Watching another game, reviewing a replay or
-playing a guest does not request a call. Leaving the board, signing out,
-closing Lichess or finishing the game leaves match voice. The server checks
+playing a guest does not request a call. Leaving a live board, signing out during play,
+or closing Lichess leaves match voice. By default you can keep talking after
+the result until you hang up, stop the plugin or join another match. Enable
+**Hang up on game end** in plugin settings to disconnect at the result.
+The server checks
 the claimed name against the public game roster. A modified client could
 claim someone else's name until account verification is available.
 
